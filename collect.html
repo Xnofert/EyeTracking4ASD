@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>WebGazer - Data Collection</title>
+    <link rel="stylesheet" type="text/css" href="./css/style.css">
+    <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <script src="./webgazer.js"></script>
+    <script src="./node_modules/heatmap.js/build/heatmap.min.js"></script>
+    <style>
+        #webgazerVideoContainer {
+            display: none !important;
+        }
+        /* Navbar full-width since video is hidden */
+        #webgazerNavbar {
+            left: 0 !important;
+            width: 100% !important;
+        }
+        #statusBar {
+            position: fixed;
+            top: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+        #statusBar a {
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-size: 16px;
+            text-decoration: none;
+        }
+        #startBtn {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            border: none;
+            background: #667eea;
+            color: #fff;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        #startBtn:hover {
+            background: #5a6fd6;
+        }
+        #startBtn:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+        #heatmapContainer {
+            z-index: 5;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        #backBtn {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 8px 18px;
+            font-size: 14px;
+            border-radius: 20px;
+            border: none;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            cursor: pointer;
+            z-index: 20;
+            text-decoration: none;
+        }
+        #backBtn:hover {
+            background: rgba(0,0,0,0.7);
+        }
+    </style>
+</head>
+<body lang="en-US" link="#0000ff" dir="LTR">
+    <canvas id="plotting_canvas" width="500" height="500" style="cursor:crosshair;"></canvas>
+
+    <a id="backBtn" href="./index.html">← 返回</a>
+    <div id="statusBar"><a id="statusText">Loading WebGazer...</a></div>
+    <button id="startBtn">开始采集</button>
+
+    <div id="imageContainer"></div>
+    <div id="heatmapContainer"></div>
+
+    <script src="./node_modules/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="./js/collect.js"></script>
+    <script src="./js/resize_canvas.js"></script>
+    <script src="./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

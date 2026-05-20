@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <META HTTP-EQUIV="CONTENT-TYPE" CONTENT="text/html; charset=utf-8">
+    <TITLE>WebGazer - Accuracy Test</TITLE>
+    <link rel="stylesheet" type="text/css" href="./css/style.css">
+    <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <script src="./webgazer.js"></script>
+</head>
+<body LANG="en-US" LINK="#0000ff" DIR="LTR">
+    <canvas id="plotting_canvas" width="500" height="500" style="cursor:crosshair;"></canvas>
+
+    <script src="./node_modules/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="./js/precision_calculation.js"></script>
+    <script src="./js/precision_store_points.js"></script>
+
+    <nav id="webgazerNavbar" class="navbar navbar-expand-lg navbar-default navbar-fixed-top">
+      <div class="container-fluid">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#myNavbar">
+            <span class="navbar-toggler-icon">Menu</span>
+          </button>
+        </div>
+        <div class="collapse navbar-collapse" id="myNavbar">
+          <ul class="nav navbar-nav">
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./calibration.html">Calibration</a></li>
+            <li id="Accuracy"><a>Not yet Measured</a></li>
+          </ul>
+          <ul class="nav navbar-nav navbar-right">
+            <li><a class="helpBtn" onclick="helpModalShow()" href="#"><span class="glyphicon glyphicon-cog"></span> Help</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Center fixation point -->
+    <div id="fixationPoint" class="fixation-point"></div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal fade" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-body">
+            <img src="media/example/accuracy.png" width="100%" height="100%" alt="accuracy test instructions" onerror="this.style.display='none'">
+            <h4>Accuracy Test Instructions</h4>
+            <p>1. Make sure your face is well-lit and visible in the video preview.</p>
+            <p>2. Click <strong>Start Accuracy Test</strong>.</p>
+            <p>3. Stare at the center dot without moving your mouse for 5 seconds.</p>
+            <p>4. Your accuracy score will be displayed as a percentage.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
+            <button type="button" id="start_accuracy" class="btn btn-primary" data-bs-dismiss="modal" onclick="startAccuracyTest()">Start Accuracy Test</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./js/resize_canvas.js"></script>
+    <script src="./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    var helpModal;
+
+    window.onload = async function() {
+        await webgazer.setRegression('ridge')
+            .setGazeListener(function(data, clock) {})
+            .saveDataAcrossSessions(true)
+            .begin();
+        webgazer.showVideoPreview(true)
+            .showPredictionPoints(true)
+            .applyKalmanFilter(true);
+
+        var canvas = document.getElementById("plotting_canvas");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        canvas.style.position = 'fixed';
+
+        helpModalShow();
+    };
+
+    function helpModalShow() {
+        if(!helpModal) {
+            helpModal = new bootstrap.Modal(document.getElementById('helpModal'));
+        }
+        helpModal.show();
+    }
+
+    function startAccuracyTest() {
+        document.getElementById('fixationPoint').style.display = 'block';
+
+        swal({
+            title: "Calculating Accuracy",
+            text: "Stare at the center dot without moving your mouse for 5 seconds.",
+            closeOnEsc: false,
+            allowOutsideClick: false,
+            closeModal: true
+        }).then(() => {
+            store_points_variable();
+
+            sleep(5000).then(() => {
+                stop_storing_points_variable();
+                document.getElementById('fixationPoint').style.display = 'none';
+
+                var past50 = webgazer.getStoredPoints();
+                var precision_measurement = calculatePrecision(past50);
+                var accuracyLabel = "<a>Accuracy | " + precision_measurement + "%</a>";
+                document.getElementById("Accuracy").innerHTML = accuracyLabel;
+
+                swal({
+                    title: "Accuracy: " + precision_measurement + "%",
+                    text: "A higher percentage means better prediction accuracy.",
+                    buttons: {
+                        cancel: "Home",
+                        confirm: "Test Again",
+                    }
+                }).then((testAgain) => {
+                    if (testAgain) {
+                        startAccuracyTest();
+                    } else {
+                        window.location.href = './index.html';
+                    }
+                });
+            });
+        });
+    }
+
+    function sleep(time) {
+        return new Promise((resolve) => setTimeout(resolve, time));
+    }
+
+    window.onbeforeunload = function() {
+        webgazer.end();
+    }
+    </script>
+</body>
+</html>
