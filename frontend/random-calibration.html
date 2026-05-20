@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>WebGazer Random Calibration</title>
+    <link rel="stylesheet" type="text/css" href="./css/style.css">
+    <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <script src="./webgazer.js"></script>
+</head>
+<body lang="en-US" link="#0000ff" dir="LTR">
+    <canvas id="plotting_canvas" width="500" height="500" style="cursor:crosshair;"></canvas>
+
+    <script src="./node_modules/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="./js/precision_calculation.js"></script>
+    <script src="./js/precision_store_points.js"></script>
+    <script src="./js/random_calibration.js"></script>
+
+    <nav id="webgazerNavbar" class="navbar navbar-expand-lg navbar-default navbar-fixed-top">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#myNavbar">
+                    <span class="navbar-toggler-icon">Menu</span>
+                </button>
+            </div>
+            <div class="collapse navbar-collapse" id="myNavbar">
+                <ul class="nav navbar-nav">
+                    <li id="Progress"><a>Ready to calibrate</a></li>
+                    <li><a onclick="Restart()" href="#">Recalibrate</a></li>
+                    <li><a onclick="webgazer.applyKalmanFilter(!webgazer.params.applyKalmanFilter)" href="#">Toggle Kalman Filter</a></li>
+                </ul>
+                <ul class="nav navbar-nav navbar-right">
+                    <li><a class="helpBtn" onclick="helpModalShow()" href="#"><span class="glyphicon glyphicon-cog"></span> Help</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div id="calibrationContainer"></div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <p>Click on each randomly appearing red dot <strong>once</strong>.</p>
+                    <p>50 dots will appear across the screen. Each click registers a calibration sample.</p>
+                    <p>After all 50 dots are clicked, stare at the center dot for 5 seconds to measure accuracy.</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="closeBtn" type="button" class="btn btn-default" data-bs-dismiss="modal">Close &amp; load saved model</button>
+                    <button type="button" id="start_calibration" class="btn btn-primary" data-bs-dismiss="modal" onclick="Restart()">Calibrate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/resize_canvas.js"></script>
+    <script src="./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
