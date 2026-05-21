@@ -97,7 +97,7 @@ async function startCollection() {
             result.validGazePoints + ' valid points)';
     }
 
-    btn.textContent = 'Sending...';
+    btn.textContent = '发送中...';
 
     var payload = {
         timestamp: new Date().toISOString(),
@@ -109,8 +109,9 @@ async function startCollection() {
     localStorage.setItem(key, jsonStr);
     console.log('Saved payload to localStorage key:', key);
 
-    // Download JSON to local filesystem
     downloadJSON(jsonStr, key + '.json');
+
+    showLoading();
 
     try {
         var response = await fetch('http://127.0.0.1:8000/predict', {
@@ -119,11 +120,17 @@ async function startCollection() {
             body: JSON.stringify(payload)
         });
 
+        hideLoading();
+
         if (response.ok) {
+            var result = await response.json();
+            var label = result.final_label;
+            var prob = (result.final_probability * 100).toFixed(1);
+            var icon = label === 'ASD' ? 'warning' : 'success';
             await swal({
-                title: '发送成功',
-                text: '5 张图片数据已发送至服务器。',
-                icon: 'success',
+                title: '分析结果',
+                text: label + ' (' + prob + '%)',
+                icon: icon,
                 buttons: { confirm: '完成' }
             });
         } else {
@@ -135,6 +142,7 @@ async function startCollection() {
             });
         }
     } catch (err) {
+        hideLoading();
         await swal({
             title: '发送失败',
             text: '无法连接到服务器: ' + err.message,
@@ -321,6 +329,14 @@ function downloadJSON(jsonStr, filename) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+}
+
+function showLoading() {
+    document.getElementById('loadingOverlay').classList.add('active');
+}
+
+function hideLoading() {
+    document.getElementById('loadingOverlay').classList.remove('active');
 }
 
 function sleep(ms) {

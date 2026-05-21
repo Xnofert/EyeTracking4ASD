@@ -174,6 +174,10 @@ def preprocess(
 
     rgb_t = TF.normalize(rgb_t, mean=RGB_MEAN, std=RGB_STD)
 
+    # 热力图扩展为 3 通道并做 ImageNet 归一化，与训练时 LinkedTransform 一致
+    hm_t = hm_t.expand(3, -1, -1)
+    hm_t = TF.normalize(hm_t, mean=RGB_MEAN, std=RGB_STD)
+
     return rgb_t.unsqueeze(0), hm_t.unsqueeze(0)
 
 
